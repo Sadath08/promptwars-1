@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cooking To-Do List Generator</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            accent: {
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbars and styling tweaks */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .custom-checkbox:checked + span {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-accent-400/30 selection:text-accent-400">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="bg-gradient-to-tr from-accent-500 to-emerald-400 p-2 rounded-xl shadow-lg shadow-accent-500/10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+          Cooking To-Do <span class="text-accent-400">Generator</span>
+        </h1>
+      </div>
+      <div class="text-xs text-slate-400 font-medium px-3 py-1 bg-slate-800/60 rounded-full border border-slate-700/50">
+        AI Cooking Assistant
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-grow">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Input Panel (Form) -->
+      <section class="lg:col-span-5 bg-slate-900/40 border border-slate-800 rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-2xl shadow-black/40">
+        <div class="mb-6">
+          <h2 class="text-xl font-semibold text-slate-100 mb-1">Plan Configuration</h2>
+          <p class="text-slate-400 text-sm">Fill out your preferences to tailor your meal plan.</p>
+        </div>
+
+        <form id="generatorForm" class="space-y-6">
+          <!-- Day Type -->
+          <div>
+            <label for="dayType" class="block text-sm font-medium text-slate-300 mb-2">Day Type</label>
+            <select id="dayType" name="dayType" class="w-full bg-slate-950 border border-slate-850 hover:border-slate-700 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent-400/50 focus:border-accent-400 transition duration-200">
+              <option value="Busy">Busy (Quick & Simple)</option>
+              <option value="Moderate" selected>Moderate (Standard Prep)</option>
+              <option value="Free">Free (Gourmet / Detailed Prep)</option>
+            </select>
+          </div>
+
+          <!-- Grid for People and Budget -->
+          <div class="grid grid-cols-2 gap-4">
+            <!-- People count -->
+            <div>
+              <label for="peopleCount" class="block text-sm font-medium text-slate-300 mb-2">People to Cook For</label>
+              <input type="number" id="peopleCount" name="peopleCount" min="1" max="100" value="2" required
+                class="w-full bg-slate-950 border border-slate-850 hover:border-slate-700 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent-400/50 focus:border-accent-400 transition duration-200">
+            </div>
+
+            <!-- Budget -->
+            <div>
+              <label for="budget" class="block text-sm font-medium text-slate-300 mb-2">Budget (₹)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₹</span>
+                <input type="number" id="budget" name="budget" min="1" max="100000" value="500" required
+                  class="w-full bg-slate-950 border border-slate-850 hover:border-slate-700 rounded-xl pl-8 pr-4 py-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent-400/50 focus:border-accent-400 transition duration-200">
+              </div>
+            </div>
+          </div>
+
+          <!-- Dietary Restrictions -->
+          <div>
+            <span class="block text-sm font-medium text-slate-300 mb-3">Dietary Restrictions</span>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex items-center space-x-3 cursor-pointer group">
+                <input type="checkbox" name="dietary" value="Vegetarian"
+                  class="rounded bg-slate-950 border-slate-800 text-accent-500 focus:ring-accent-400/50 focus:ring-2 h-5 w-5 transition duration-150">
+                <span class="text-sm text-slate-400 group-hover:text-slate-300 transition duration-150">Vegetarian</span>
+              </label>
+              <label class="flex items-center space-x-3 cursor-pointer group">
+                <input type="checkbox" name="dietary" value="Vegan"
+                  class="rounded bg-slate-950 border-slate-800 text-accent-500 focus:ring-accent-400/50 focus:ring-2 h-5 w-5 transition duration-150">
+                <span class="text-sm text-slate-400 group-hover:text-slate-300 transition duration-150">Vegan</span>
+              </label>
+              <label class="flex items-center space-x-3 cursor-pointer group">
+                <input type="checkbox" name="dietary" value="Gluten-Free"
+                  class="rounded bg-slate-950 border-slate-800 text-accent-500 focus:ring-accent-400/50 focus:ring-2 h-5 w-5 transition duration-150">
+                <span class="text-sm text-slate-400 group-hover:text-slate-300 transition duration-150">Gluten-Free</span>
+              </label>
+              <label class="flex items-center space-x-3 cursor-pointer group">
+                <input type="checkbox" name="dietary" value="Dairy-Free"
+                  class="rounded bg-slate-950 border-slate-800 text-accent-500 focus:ring-accent-400/50 focus:ring-2 h-5 w-5 transition duration-150">
+                <span class="text-sm text-slate-400 group-hover:text-slate-300 transition duration-150">Dairy-Free</span>
+              </label>
+              <label class="col-span-2 flex items-center space-x-3 cursor-pointer group border-t border-slate-800/60 pt-2 mt-1">
+                <input type="checkbox" name="dietary" value="None" checked id="restrictNone"
+                  class="rounded bg-slate-950 border-slate-800 text-accent-500 focus:ring-accent-400/50 focus:ring-2 h-5 w-5 transition duration-150">
+                <span class="text-sm text-slate-300 font-medium group-hover:text-white transition duration-150">No Restrictions</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Ingredients on hand -->
+          <div>
+            <label for="ingredientsOnHand" class="block text-sm font-medium text-slate-300 mb-2">Ingredients on Hand</label>
+            <textarea id="ingredientsOnHand" name="ingredientsOnHand" rows="3" 
+              placeholder="e.g. mustard seeds, curry leaves, paneer, atta, basmati rice, turmeric, onions"
+              class="w-full bg-slate-950 border border-slate-850 hover:border-slate-700 rounded-xl px-4 py-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-accent-400/50 focus:border-accent-400 transition duration-200 resize-none"></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="submitBtn"
+            class="w-full py-4 px-6 bg-gradient-to-r from-accent-500 to-emerald-400 hover:from-accent-400 hover:to-emerald-300 text-slate-950 font-semibold rounded-xl shadow-lg shadow-accent-500/10 hover:shadow-accent-400/20 active:scale-[0.98] transition duration-200 flex items-center justify-center space-x-2">
+            <span>Generate My Cooking Plan</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- Output Panel -->
+      <section class="lg:col-span-7 space-y-6">
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden flex-col items-center justify-center py-20 px-8 bg-slate-900/20 border border-slate-900 rounded-3xl backdrop-blur-sm">
+          <div class="relative w-16 h-16 mb-4">
+            <div class="absolute inset-0 rounded-full border-4 border-slate-850"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-accent-400 border-t-transparent animate-spin"></div>
+          </div>
+          <p class="text-slate-200 font-medium text-lg">Brewing your cooking plan...</p>
+          <p class="text-slate-400 text-sm mt-1">Calling AI Chef to optimize your day & budget</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden border border-red-500/30 bg-red-950/30 backdrop-blur-md rounded-3xl p-6 flex flex-col items-center justify-center text-center space-y-4">
+          <div class="p-3 bg-red-500/10 text-red-400 rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold text-red-200">Something went wrong</h3>
+            <p id="errorMessage" class="text-slate-400 text-sm mt-1">Failed to generate or parse the plan. Let's try again.</p>
+          </div>
+          <button id="retryBtn" class="px-5 py-2.5 bg-red-900/50 hover:bg-red-800 text-red-200 text-sm font-medium rounded-xl border border-red-800/80 transition duration-150">
+            Try Again
+          </button>
+        </div>
+
+        <!-- Initial Placeholder State -->
+        <div id="placeholderState" class="flex flex-col items-center justify-center py-24 px-8 border border-dashed border-slate-800/80 rounded-3xl text-center bg-slate-900/10">
+          <div class="p-4 bg-slate-900 text-slate-400 rounded-2xl mb-4 border border-slate-800/50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-accent-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-medium text-slate-300">No plan generated yet</h3>
+          <p class="text-slate-500 text-sm mt-2 max-w-sm">Configure the options on the left and hit the button to generate a tailored cooking schedule and grocery list.</p>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="resultsContainer" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- 1. Meal Plan Card -->
+          <div class="bg-slate-900/50 border border-slate-850 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
+            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-accent-400 to-transparent"></div>
+            <div class="flex items-center space-x-3 mb-4">
+              <span class="text-xl">🍳</span>
+              <h3 class="text-lg font-bold text-white tracking-wide">Meal Plan</h3>
+            </div>
+            <div id="mealPlanContent" class="space-y-4">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- 2. Grocery List Card -->
+          <div class="bg-slate-900/50 border border-slate-850 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
+            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 to-transparent"></div>
+            <div class="flex items-center space-x-3 mb-4">
+              <span class="text-xl">🛒</span>
+              <h3 class="text-lg font-bold text-white tracking-wide">Grocery List</h3>
+            </div>
+            <div id="groceryListContent" class="max-h-[350px] overflow-y-auto pr-1 space-y-4">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- 3. Substitutions Card -->
+          <div class="bg-slate-900/50 border border-slate-850 rounded-2xl p-6 shadow-xl relative overflow-hidden group md:col-span-2">
+            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-accent-400 via-emerald-400 to-transparent"></div>
+            <div class="flex items-center space-x-3 mb-4">
+              <span class="text-xl">🔄</span>
+              <h3 class="text-lg font-bold text-white tracking-wide">Smart Substitutions</h3>
+            </div>
+            <div id="substitutionsContent" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- 4. Budget Card -->
+          <div class="bg-slate-900/50 border border-slate-850 rounded-2xl p-6 shadow-xl relative overflow-hidden group md:col-span-2">
+            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-500 to-accent-400"></div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+              <div class="flex items-center space-x-3">
+                <span class="text-xl">💰</span>
+                <h3 class="text-lg font-bold text-white tracking-wide">Budget Overview</h3>
+              </div>
+              <div id="budgetBadge" class="self-start sm:self-auto">
+                <!-- Dynamically populated badge -->
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
+              <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850">
+                <span class="text-slate-400 text-xs uppercase tracking-wider block mb-1">Target Budget</span>
+                <span id="targetBudgetValue" class="text-xl font-bold text-slate-300">₹0.00</span>
+              </div>
+              <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850">
+                <span class="text-slate-400 text-xs uppercase tracking-wider block mb-1">Estimated Cost</span>
+                <span id="estimatedCostValue" class="text-2xl font-black text-accent-400">₹0.00</span>
+              </div>
+              <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850 sm:col-span-1">
+                <span class="text-slate-400 text-xs uppercase tracking-wider block mb-1 font-medium">Status Note</span>
+                <p id="budgetNotes" class="text-xs text-slate-300 mt-1 leading-relaxed line-clamp-2">No notes available.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-900 bg-slate-950 py-6 mt-12 text-center text-xs text-slate-600">
+    <div class="max-w-6xl mx-auto px-4">
+      Cooking To-Do List Generator &copy; 2026. Made with Tailwind CSS & Anthropic API.
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('generatorForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const loadingState = document.getElementById('loadingState');
+      const errorState = document.getElementById('errorState');
+      const placeholderState = document.getElementById('placeholderState');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const retryBtn = document.getElementById('retryBtn');
+
+      // Manage dietary restrictions: check None logic
+      const restrictNone = document.getElementById('restrictNone');
+      const dietCheckboxes = document.querySelectorAll('input[name="dietary"]:not(#restrictNone)');
+
+      restrictNone.addEventListener('change', () => {
+        if (restrictNone.checked) {
+          dietCheckboxes.forEach(cb => { cb.checked = false; });
+        }
+      });
+
+      dietCheckboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            restrictNone.checked = false;
+          }
+        });
+      });
+
+      // Submit Form
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await generatePlan();
+      });
+
+      retryBtn.addEventListener('click', async () => {
+        await generatePlan();
+      });
+
+      async function generatePlan() {
+        // Toggle view states
+        placeholderState.classList.add('hidden');
+        resultsContainer.classList.add('hidden');
+        errorState.classList.add('hidden');
+        loadingState.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-55', 'cursor-not-allowed');
+
+        // Gather form values
+        const dayType = document.getElementById('dayType').value;
+        const peopleCount = document.getElementById('peopleCount').value;
+        const budget = document.getElementById('budget').value;
+        const ingredientsOnHand = document.getElementById('ingredientsOnHand').value;
+        
+        // Gather selected dietary restrictions
+        const dietary = [];
+        document.querySelectorAll('input[name="dietary"]:checked').forEach(cb => {
+          dietary.push(cb.value);
+        });
+
+        const formData = {
+          dayType,
+          peopleCount: parseInt(peopleCount, 10),
+          dietaryRestrictions: dietary,
+          budget: parseFloat(budget),
+          ingredientsOnHand: ingredientsOnHand
+        };
+
+        try {
+          const response = await fetch('/generate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+          });
+
+          if (!response.ok) {
+            throw new Error(`Server returned status: ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (data.error) {
+            throw new Error(data.message || 'Server returned error status');
+          }
+
+          renderResults(data, formData.budget);
+          
+          loadingState.classList.add('hidden');
+          resultsContainer.classList.remove('hidden');
+        } catch (error) {
+          console.error('Request failed:', error);
+          document.getElementById('errorMessage').textContent = error.message || 'Failed to generate or parse the plan. Let\'s try again.';
+          loadingState.classList.add('hidden');
+          errorState.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-55', 'cursor-not-allowed');
+        }
+      }
+
+      function renderResults(data, targetBudget) {
+        // 1. Render Meal Plan
+        const mealPlanContent = document.getElementById('mealPlanContent');
+        mealPlanContent.innerHTML = '';
+        
+        const meals = ['breakfast', 'lunch', 'dinner'];
+        meals.forEach(mealKey => {
+          const mealName = data.meal_plan[mealKey] || 'No meal suggested';
+          // Capitalize meal identifier
+          const capitalizedKey = mealKey.charAt(0).toUpperCase() + mealKey.slice(1);
+          
+          const mealDiv = document.createElement('div');
+          mealDiv.className = 'p-3 bg-slate-950/60 border border-slate-850/60 rounded-xl hover:border-slate-800 transition duration-150';
+          mealDiv.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-accent-400 tracking-wider uppercase">${capitalizedKey}</span>
+            </div>
+            <p class="text-sm font-medium text-slate-200 leading-snug">${mealName}</p>
+          `;
+          mealPlanContent.appendChild(mealDiv);
+        });
+
+        // 2. Render Grocery List
+        const groceryListContent = document.getElementById('groceryListContent');
+        groceryListContent.innerHTML = '';
+
+        const categories = Object.keys(data.grocery_list || {});
+        if (categories.length === 0) {
+          groceryListContent.innerHTML = '<p class="text-sm text-slate-500 italic">No grocery items needed!</p>';
+        } else {
+          categories.forEach((category, catIdx) => {
+            const items = data.grocery_list[category] || [];
+            if (items.length > 0) {
+              const catDiv = document.createElement('div');
+              catDiv.className = 'space-y-2';
+              
+              // Header
+              const catHeader = document.createElement('h4');
+              catHeader.className = 'text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-800/80 pb-1 mt-2';
+              catHeader.textContent = category;
+              catDiv.appendChild(catHeader);
+
+              // Checklist
+              items.forEach((item, itemIdx) => {
+                const itemLabel = document.createElement('label');
+                itemLabel.className = 'flex items-center space-x-3 cursor-pointer py-1 group';
+                
+                const uniqueId = `grocer-${catIdx}-${itemIdx}`;
+                itemLabel.innerHTML = `
+                  <input type="checkbox" id="${uniqueId}" class="custom-checkbox rounded bg-slate-950 border-slate-800 text-accent-500 focus:ring-accent-400/50 focus:ring-1 h-4 w-4 transition duration-150">
+                  <span class="text-sm text-slate-300 group-hover:text-slate-100 transition duration-150">${item}</span>
+                `;
+                catDiv.appendChild(itemLabel);
+              });
+
+              groceryListContent.appendChild(catDiv);
+            }
+          });
+        }
+
+        // 3. Render Substitutions
+        const subsContent = document.getElementById('substitutionsContent');
+        subsContent.innerHTML = '';
+
+        const substitutions = data.substitutions || [];
+        if (substitutions.length === 0) {
+          // Full span placeholder
+          const placeholder = document.createElement('div');
+          placeholder.className = 'sm:col-span-2 text-center py-6 text-sm text-slate-500 italic bg-slate-950/40 border border-slate-900 rounded-xl';
+          placeholder.textContent = 'No substitutions recommended.';
+          subsContent.appendChild(placeholder);
+        } else {
+          substitutions.forEach(sub => {
+            const subDiv = document.createElement('div');
+            subDiv.className = 'p-4 bg-slate-950/60 border border-slate-850 rounded-xl flex flex-col justify-between space-y-3';
+            subDiv.innerHTML = `
+              <div class="flex items-center justify-between space-x-2 text-xs font-semibold">
+                <span class="bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded">${sub.original || 'Original'}</span>
+                <span class="text-slate-500">&rarr;</span>
+                <span class="bg-accent-500/10 text-accent-400 border border-accent-500/20 px-2 py-0.5 rounded">${sub.alternative || 'Substitution'}</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed italic">
+                <span class="text-slate-300 not-italic font-medium">Reason: </span>${sub.reason || 'Not specified'}
+              </p>
+            `;
+            subsContent.appendChild(subDiv);
+          });
+        }
+
+        // 4. Render Budget Overview
+        const targetValue = document.getElementById('targetBudgetValue');
+        const estimatedValue = document.getElementById('estimatedCostValue');
+        const budgetNotes = document.getElementById('budgetNotes');
+        const budgetBadge = document.getElementById('budgetBadge');
+
+        const estimated = data.budget?.estimated_cost ?? 0;
+        const withinBudget = data.budget?.within_budget ?? (estimated <= targetBudget);
+        const notes = data.budget?.notes ?? 'Budget calculated based on ingredients to purchase.';
+
+        targetValue.textContent = `₹${parseFloat(targetBudget).toFixed(2)}`;
+        estimatedValue.textContent = `₹${parseFloat(estimated).toFixed(2)}`;
+        budgetNotes.textContent = notes;
+
+        if (withinBudget) {
+          budgetBadge.innerHTML = `
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-accent-500/10 text-accent-400 border border-accent-500/20 shadow-[0_0_15px_rgba(74,222,128,0.06)]">
+              <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-accent-400 animate-pulse"></span>
+              Within Budget
+            </span>
+          `;
+        } else {
+          budgetBadge.innerHTML = `
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20 shadow-[0_0_15px_rgba(239,68,68,0.06)]">
+              <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-red-400 animate-pulse"></span>
+              Over Budget
+            </span>
+          `;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
